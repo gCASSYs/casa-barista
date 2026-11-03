@@ -29,6 +29,7 @@ O projeto foi estruturado como um site multipágina. As páginas PHP reutilizam 
 - Formulário de contato com armazenamento em MySQL.
 - Envio de mensagens por servidor SMTP utilizando PHPMailer.
 - Painel administrativo em PHP puro, protegido por sessão, para gerenciar os módulos do banco.
+- Banners, categorias, cardápio, galeria e depoimentos do site público alimentados pelo banco, com conteúdo atual como fallback.
 
 ## Tecnologias utilizadas
 

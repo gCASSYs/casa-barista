@@ -1,3 +1,8 @@
+<?php if (!empty($casaData['depoimentos'])): ?>
+<section class="depoimento wow animate__animated animate__fadeInUp"><header class="parallax-padrao"><h2>Depoimento</h2><h3>Nada nos inspira mais do que ouvir a experiência de quem passa por aqui</h3></header><div class="Itens-Depoimento">
+<?php foreach($casaData['depoimentos'] as $depoimento): $nota=max(0,min(5,(int)$depoimento['nota_depoimento'])); ?><article><div class="estrelas"><ul><?php for($i=0;$i<$nota;$i++): ?><li><img src="assets/estrela.png" alt="Estrela"></li><?php endfor; ?></ul></div><div class="dados-Depoimento"><p><?= casa_h($depoimento['descricao_depoimento']) ?></p><img src="<?= casa_h(casa_asset($depoimento['foto_cliente'],'assets/imgDepoimento.png')) ?>" alt="<?= casa_h($depoimento['nome_cliente']) ?>"><h4><?= casa_h($depoimento['nome_cliente']) ?></h4><div class="data-evento"><h5><?= casa_h($depoimento['titulo_depoimento']) ?></h5></div></div></article><?php endforeach; ?>
+</div></section>
+<?php else: ?>
 <section class="depoimento wow animate__animated animate__fadeInUp">
             <header class="parallax-padrao">
                 <h2>Depoimento</h2>
@@ -120,3 +125,4 @@
 
                 </article>
         </section>
+<?php endif; ?>

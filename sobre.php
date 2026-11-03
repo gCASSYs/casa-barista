@@ -66,6 +66,7 @@
 <body>
     
     <!-- INICIO TOPO -->
+        <?php require_once("conteudo/dados-publicos.php"); ?>
         <?php require_once("conteudo/topo.php"); ?>
     <!-- FINAL TOPO -->
     
