@@ -6,14 +6,32 @@ use PHPMailer\PHPMailer\SMTP;
 use PHPMailer\PHPMailer\Exception;
 
 $ok = 0;
+$feedback = '';
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    $sessionPath = __DIR__ . '/storage/sessions';
+    if (!is_dir($sessionPath)) {
+        mkdir($sessionPath, 0775, true);
+    }
+    session_save_path($sessionPath);
+    session_start(['cookie_httponly' => true, 'cookie_samesite' => 'Lax', 'use_strict_mode' => true]);
+}
+if (empty($_SESSION['contact_csrf'])) {
+    $_SESSION['contact_csrf'] = bin2hex(random_bytes(32));
+}
 
 // ISSET: o meial ele é diferente de vazio? : email <> ou != '';
-if(isset($_POST['email'])){
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+if (!hash_equals($_SESSION['contact_csrf'], (string) ($_POST['csrf_token'] ?? ''))) {
+    $ok = 2;
+    $feedback = 'Sua sessão expirou. Atualize a página e tente novamente.';
+} else {
 
 
 //Create an instance; passing `true` enables exceptions
 require 'vendor/phpmailer/PHPMailer.php';
 require 'vendor/phpmailer/SMTP.php';
+require 'vendor/phpmailer/Exception.php';
 
 
 $mail = new PHPMailer(true);
@@ -21,11 +39,14 @@ $mail = new PHPMailer(true);
 try {
 
     //pegar as informações do formulario
-    $nome    = $_POST["nome"];
-    $email   = $_POST["email"];
-    $fone    = $_POST["fone"];
-    $assunto = $_POST["assunto"];
-    $mens    = $_POST["mens"];
+    $nome    = trim((string) ($_POST['nome'] ?? ''));
+    $email   = trim((string) ($_POST['email'] ?? ''));
+    $fone    = trim((string) ($_POST['fone'] ?? ''));
+    $assunto = trim((string) ($_POST['assunto'] ?? ''));
+    $mens    = trim((string) ($_POST['mens'] ?? ''));
+    if ($nome === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $mens === '') {
+        throw new RuntimeException('Dados inválidos.');
+    }
 
     // BANCO DE DADOS(CONTR0LE)
     require_once('admin/ControleContato.php');
@@ -70,28 +91,22 @@ try {
     //Content
     $mail->isHTML(true);                                  //Set email format to HTML
     $mail->Subject = 'Site Casa do Barista';
-    $mail->Body    = "
-        Nome: $nome <br>
-        E-mail: $email <br>
-        Telefone: $fone <br>
-        Assunto: $assunto <br>
-        Mensagem: $mens
-    "; //quando o servidor aceita o html
-    $mail->AltBody = "
-        Nome: $nome /n
-        E-mail: $email /n
-        Telefone: $fone /n
-        Assunto: $assunto /n
-        Mensagem: $mens
-    "; //essa usa quando o servidor não aceita o html
+    $safe = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $mail->Body = 'Nome: ' . $safe($nome) . '<br>E-mail: ' . $safe($email) . '<br>Telefone: ' . $safe($fone) . '<br>Assunto: ' . $safe($assunto) . '<br>Mensagem: ' . nl2br($safe($mens));
+    $mail->AltBody = "Nome: $nome\nE-mail: $email\nTelefone: $fone\nAssunto: $assunto\nMensagem: $mens";
 
     $mail->send();
     
     $ok = 1;
-} catch (Exception $e) {
+    $feedback = 'Mensagem enviada com sucesso.';
+    $_SESSION['contact_csrf'] = bin2hex(random_bytes(32));
+} catch (Throwable $e) {
+    error_log($e->getMessage());
     $ok = 2;
+    $feedback = 'Não foi possível enviar a mensagem agora. Tente novamente mais tarde.';
 }
 
+}
 }
 ?>
 
@@ -248,7 +263,9 @@ try {
                 <!-- form -->
                 <div class="contato-form">
                     <h2 class="form-titulo">Formulario de Contato</h2>
-                    <form action="#" method="POST">
+                    <?php if ($feedback): ?><p role="status" aria-live="polite" class="form-feedback <?= $ok === 1 ? 'success' : 'error' ?>"><?= htmlspecialchars($feedback, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p><?php endif; ?>
+                    <form action="contato.php" method="POST">
+                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['contact_csrf'], ENT_QUOTES, 'UTF-8') ?>">
                         <div class="contato-form-campo contato-form-campo-full">
                             <input type="text" name="nome" placeholder="Nome Completo" required>
                         </div>

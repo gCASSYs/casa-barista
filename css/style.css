@@ -1191,3 +1191,7 @@ PG - CONTATO
     color: var(--cor-secundaria-1);
     margin-bottom: 20px;
 }
+/* Feedback acessível do formulário de contato */
+.form-feedback { margin: 0 0 1rem; padding: .85rem 1rem; border-radius: .5rem; font-weight: 600; }
+.form-feedback.success { background: #e2f4e7; color: #185c2c; }
+.form-feedback.error { background: #fde6e2; color: #8c251d; }

@@ -28,6 +28,7 @@ O projeto foi estruturado como um site multipágina. As páginas PHP reutilizam 
 - Metadados básicos de SEO, Open Graph, favicon e manifesto de ícones.
 - Formulário de contato com armazenamento em MySQL.
 - Envio de mensagens por servidor SMTP utilizando PHPMailer.
+- Painel administrativo em PHP puro, protegido por sessão, para gerenciar os módulos do banco.
 
 ## Tecnologias utilizadas
 
@@ -60,7 +61,12 @@ O projeto foi estruturado como um site multipágina. As páginas PHP reutilizam 
 casa-barista/
 |-- admin/
 |   |-- Conexao.php
-|   `-- ControleContato.php
+|   |-- ControleContato.php
+|   |-- bootstrap.php
+|   |-- index.php
+|   |-- login.php
+|   |-- logout.php
+|   `-- setup.php
 |-- assets/
 |   |-- icon/
 |   `-- imagens e elementos gráficos
@@ -109,7 +115,9 @@ cd casa-barista
 
 ### 2. Prepare o banco de dados
 
-Crie o banco e a tabela esperados pela aplicação:
+Importe `database/schema.sql` no MySQL ou no phpMyAdmin. O arquivo cria o banco `db_barista` e todas as tabelas usadas pelo site e pelo painel administrativo.
+
+Para uma instalação mínima apenas do formulário, a tabela essencial é:
 
 ```sql
 CREATE DATABASE db_barista
@@ -173,6 +181,18 @@ No painel do XAMPP, inicie Apache e MySQL. Depois, acesse:
 http://localhost/casa-barista/
 ```
 
+### 5. Configure o primeiro administrador
+
+Depois de importar o banco completo da aplicação, acesse:
+
+```text
+http://localhost/casa-barista/admin/setup.php
+```
+
+Se `tbl_usuarios` estiver vazia, a página permite cadastrar o primeiro administrador. Depois do cadastro, ela é bloqueada automaticamente e o acesso passa a ser feito por `admin/login.php`.
+
+O painel administra banners, categorias, clientes, depoimentos, galeria, horários, linha do tempo, newsletter, produtos, usuários e vendas. Todas as operações usam PDO com parâmetros preparados e formulários protegidos por token CSRF.
+
 ## Fluxo do formulário de contato
 
 1. O visitante envia nome, e-mail, telefone, assunto e mensagem.
@@ -198,15 +218,12 @@ Como não há um `composer.json`, a versão do PHPMailer é mantida manualmente 
 
 Antes de utilizar o projeto em produção, recomenda-se:
 
-- substituir a montagem manual do `INSERT` por prepared statements do PDO;
-- validar e normalizar todos os campos recebidos pelo formulário;
-- escapar o conteúdo inserido no corpo HTML do e-mail;
-- adicionar proteção CSRF, limite de requisições e mecanismo antispam;
+- adicionar limite de requisições e mecanismo antispam ao formulário público;
 - registrar erros no servidor sem exibir detalhes de conexão ao visitante;
 - validar a presença das variáveis SMTP antes de tentar o envio;
 - adicionar um carregador de variáveis de ambiente ou configuração centralizada;
 - gerenciar o PHPMailer com Composer;
-- criar testes automatizados para o processamento do formulário;
+- criar testes automatizados para o processamento do formulário e para o painel;
 - revisar links provisórios, textos repetidos e metadados Open Graph antes da publicação comercial.
 
 ## Validação
